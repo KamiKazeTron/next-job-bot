@@ -22,10 +22,10 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex items-center justify-center px-4">
+    <div className="min-h-screen flex items-center justify-center px-4">
       <form
         onSubmit={handleSubmit}
-        className="bg-[#101419] text-white rounded-2xl shadow-lg p-10 w-full max-w-md space-y-4"
+        className="bg-[#101419]/90 backdrop-blur-sm text-white rounded-2xl shadow-lg p-10 w-full max-w-md space-y-4"
       >
         <h2 className="text-3xl font-bold mb-6 text-center">Login</h2>
 

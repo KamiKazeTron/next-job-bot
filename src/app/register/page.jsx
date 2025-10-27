@@ -42,8 +42,8 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex items-center justify-center px-4 m-0">
-      <div className="w-full max-w-md bg-[#101419] rounded-2xl shadow-lg p-8 text-white">
+    <div className="min-h-screen flex items-center justify-center px-4 m-0">
+      <div className="w-full max-w-md bg-[#101419]/90 backdrop-blur-sm rounded-2xl shadow-lg p-8 text-white">
         <h1 className="text-3xl font-bold text-center mb-6">
           Create Your Account
         </h1>

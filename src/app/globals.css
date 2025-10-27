@@ -5,4 +5,11 @@ html, body {
   margin: 0;
   padding: 0;
   height: 100%;
+  overflow-x: hidden;
+}
+
+/* Ensure the ripple grid background covers the entire viewport */
+#__next {
+  min-height: 100vh;
+  position: relative;
 }

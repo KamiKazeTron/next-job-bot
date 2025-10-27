@@ -8,10 +8,10 @@ export default async function Dashboard() {
   if (!session || !session.user) redirect("/");
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] p-6">
+    <div className="min-h-screen p-6">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-6">
         {/* Sidebar */}
-        <nav className="min-w-[200px] bg-[#476C9B] text-white rounded-2xl p-6 shadow-lg">
+        <nav className="min-w-[200px] bg-[#476C9B]/90 backdrop-blur-sm text-white rounded-2xl p-6 shadow-lg">
           <ul className="space-y-4">
             {["Profile", "Projects", "Proposals"].map((item) => (
               <li key={item}>
@@ -27,7 +27,7 @@ export default async function Dashboard() {
         </nav>
 
         {/* Main Content */}
-        <section className="flex-1 bg-[#101419] rounded-2xl p-8 shadow-lg text-white">
+        <section className="flex-1 bg-[#101419]/90 backdrop-blur-sm rounded-2xl p-8 shadow-lg text-white">
           <h2 className="text-2xl font-bold mb-4">
             Welcome, {session.user.name}
           </h2>

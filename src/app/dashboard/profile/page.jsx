@@ -69,8 +69,8 @@ export default function ProfilePage() {
     return <p className="text-center mt-10 text-[#101419]">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex items-center justify-center p-6">
-      <div className="w-full max-w-md bg-[#101419] rounded-2xl shadow-lg p-8 text-white">
+    <div className="min-h-screen flex items-center justify-center p-6">
+      <div className="w-full max-w-md bg-[#101419]/90 backdrop-blur-sm rounded-2xl shadow-lg p-8 text-white">
         <h1 className="text-2xl font-bold mb-6 text-center">My Profile</h1>
 
         {!editMode ? (

@@ -76,7 +76,7 @@ export default function ProjectsPage() {
     return <p className="text-center mt-10 text-[#101419]">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] p-6 flex flex-col items-center">
+    <div className="min-h-screen p-6 flex flex-col items-center">
       <div className="w-full max-w-3xl flex justify-between items-center mb-6">
         <h1 className="text-2xl font-bold text-[#101419]">My Projects</h1>
         <Link
@@ -91,7 +91,7 @@ export default function ProjectsPage() {
         {projects.map((project) => (
           <li
             key={project.id}
-            className="bg-[#101419] p-6 rounded-2xl shadow-lg text-white"
+            className="bg-[#101419]/90 backdrop-blur-sm p-6 rounded-2xl shadow-lg text-white"
           >
             <h2 className="text-xl font-semibold mb-2">{project.title}</h2>
             <p className="mb-1">{project.description}</p>

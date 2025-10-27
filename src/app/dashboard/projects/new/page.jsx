@@ -41,8 +41,8 @@ export default function NewProjectPage() {
     return <p className="text-center mt-10 text-[#101419]">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex justify-center items-start p-6">
-      <div className="bg-[#101419] text-white rounded-2xl shadow-lg p-6 w-full max-w-lg mt-10">
+    <div className="min-h-screen flex justify-center items-start p-6">
+      <div className="bg-[#101419]/90 backdrop-blur-sm text-white rounded-2xl shadow-lg p-6 w-full max-w-lg mt-10">
         <h1 className="text-2xl font-bold mb-4">Create New Project</h1>
         <form onSubmit={handleSubmit} className="space-y-4">
           <input

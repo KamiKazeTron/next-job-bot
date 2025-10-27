@@ -74,8 +74,8 @@ export default function ProposalsPage() {
     return <p className="text-center mt-10 text-[#101419]">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex flex-col items-center p-6">
-      <div className="w-full max-w-3xl bg-[#101419] rounded-2xl shadow-lg p-8 text-white">
+    <div className="min-h-screen flex flex-col items-center p-6">
+      <div className="w-full max-w-3xl bg-[#101419]/90 backdrop-blur-sm rounded-2xl shadow-lg p-8 text-white">
         <h1 className="text-2xl font-bold mb-6 text-center">My Proposals</h1>
 
         {/* Existing Proposals */}
@@ -88,7 +88,7 @@ export default function ProposalsPage() {
               {proposals.map((proposal) => (
                 <li
                   key={proposal.id}
-                  className="bg-[#476C9B] p-4 rounded-lg shadow-md"
+                  className="bg-[#476C9B]/90 backdrop-blur-sm p-4 rounded-lg shadow-md"
                 >
                   <p className="whitespace-pre-line leading-relaxed">
                     {proposal.proposalText}
