@@ -20,7 +20,7 @@ export async function POST(req) {
 
         // 2. Check expiration
         if (new Date() > existingToken.expires) {
-            await prisma.verificationToken.delete({ where: { id: existingToken.id } });
+            await prisma.verificationToken.delete({ where: { token } });
             return NextResponse.json({ error: "Token expired" }, { status: 400 });
         }
 
@@ -43,7 +43,7 @@ export async function POST(req) {
 
         // 5. Delete the used token
         await prisma.verificationToken.delete({
-            where: { id: existingToken.id },
+            where: { token },
         });
 
         return NextResponse.json({ success: "Email verified successfully!" });
