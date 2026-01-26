@@ -10,10 +10,10 @@ export const sendVerificationEmail = async (email, token) => {
     const data = await resend.emails.send({
       from: 'onboarding@resend.dev', // Default testing domain
       to: email, // In testing, this must be the email you signed up to Resend with (unless you verified a domain)
-      subject: 'Verify your email | Next Job Bot',
+      subject: 'Verify your email | Nexura',
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
-          <h1 style="color: #4F46E5;">Welcome to Next Job Bot!</h1>
+          <h1 style="color: #4F46E5;">Welcome to Nexura!</h1>
           <p>Please click the link below to verify your email address and activate your account:</p>
           <a href="${confirmationLink}" style="display: inline-block; background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; margin: 10px 0;">
             Verify Email

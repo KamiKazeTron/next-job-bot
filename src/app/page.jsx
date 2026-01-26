@@ -57,9 +57,8 @@ export default function Home() {
         <span className="inline-block py-1 px-3 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm font-medium mb-6">
           AI-Powered Proposal Generator
         </span>
-        <h1 className="text-5xl md:text-7xl font-bold mb-6 tracking-tight">
-          Next Job <br />
-          <span className="text-gradient">Bot</span>
+        <h1 className="text-6xl md:text-8xl font-bold mb-6 tracking-tight">
+          <span className="text-gradient">Nexura</span>
         </h1>
         <p className="text-zinc-400 text-lg md:text-xl mb-10 max-w-lg mx-auto">
           Create professional Upwork proposals tailored from your profile and projects in seconds.

@@ -69,7 +69,7 @@ export default function Register() {
           <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-fuchsia-400">
             Create Your Account
           </h1>
-          <p className="text-zinc-400 mt-2">Join Next Job Bot and start generating proposals</p>
+          <p className="text-zinc-400 mt-2">Join Nexura and start generating proposals</p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-5">

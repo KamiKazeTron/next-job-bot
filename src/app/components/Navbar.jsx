@@ -17,7 +17,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto glass rounded-2xl flex justify-between items-center px-6 py-3">
         <div className="flex items-center gap-2">
           <Link href="/" className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-fuchsia-400 hover:opacity-80 transition-opacity">
-            Next Job Bot
+            Nexura
           </Link>
         </div>
 
