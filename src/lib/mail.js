@@ -13,10 +13,10 @@ export const sendVerificationEmail = async (email, token) => {
   const confirmationLink = `${baseUrl}/verify?token=${token}`;
 
   try {
-    const fromAddress = 'onboarding@resend.dev';
+    const fromAddress = 'noreply@nexura.works';
 
-    if (fromAddress === 'onboarding@resend.dev') {
-      console.warn("⚠️ Using Resend's onboarding@resend.dev. This ONLY works for verified recipients in your Resend dashboard.");
+    if (fromAddress === 'noreply@nexura.works') {
+      console.warn("⚠️ Using Resend's noreply@nexura.works. This ONLY works for verified recipients in your Resend dashboard.");
     }
 
     const data = await resend.emails.send({
