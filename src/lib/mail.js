@@ -4,7 +4,8 @@ import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const sendVerificationEmail = async (email, token) => {
-  const confirmationLink = `http://localhost:3000/verify?token=${token}`;
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  const confirmationLink = `${baseUrl}/verify?token=${token}`;
 
   try {
     const data = await resend.emails.send({
