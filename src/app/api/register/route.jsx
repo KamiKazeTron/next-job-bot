@@ -15,38 +15,43 @@ export async function POST(req) {
       education,
       experience,
     } = await req.json();
-    
+
+    // Essential fields only
     const required = {
-      name,
       email,
       password,
-      age,
-      sex,
-      address,
-      phone,
-      education,
-      experience,
     };
 
     for (const [k, v] of Object.entries(required)) {
       if (
         v === undefined ||
         v === null ||
-        (typeof v === "string" && v.trim() === "") ||
-        (k === "age" && (!Number.isInteger(Number(v)) || Number(v) <= 0))
+        (typeof v === "string" && v.trim() === "")
       ) {
         return NextResponse.json(
-          { error: `Missing or invalid ${k}` },
+          { error: `Please enter your ${k}` },
           { status: 400 }
         );
       }
+    }
+
+    // Determine Name (fallback to email prefix if not provided)
+    const finalName = name || email.split("@")[0];
+
+    // Password Validation
+    const passwordRegex = /^(?=.*[A-Z])(?=.*\d).{8,20}$/;
+    if (!passwordRegex.test(password)) {
+      return NextResponse.json(
+        { error: "Password must be between 8 and 20 characters long and include 1 uppercase letter and 1 number." },
+        { status: 400 }
+      );
     }
 
     // Check if user already exists
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) {
       return NextResponse.json(
-        { error: "User already exists" },
+        { error: "This email is already registered. Please login instead." },
         {
           status: 400,
           headers: { "Cache-Control": "no-store" },
@@ -60,20 +65,43 @@ export async function POST(req) {
     // Update user in the database
     const user = await prisma.user.create({
       data: {
-        name,
+        name: finalName,
         email,
         password: hashedPassword,
         age: parseInt(age) || 0,
-        sex,
-        address,
-        phone,
-        education,
-        experience,
+        sex: sex || "",
+        address: address || "",
+        phone: phone || "",
+        education: education || "",
+        experience: experience || "",
+        emailVerified: null, // User starts unverified
       },
     });
 
+    // Generate Verification Token
+    const crypto = require("crypto");
+    const token = crypto.randomBytes(32).toString("hex");
+    const expires = new Date(new Date().getTime() + 24 * 60 * 60 * 1000); // 24 hours
+
+    await prisma.verificationToken.create({
+      data: {
+        identifier: email,
+        token,
+        expires,
+      },
+    });
+
+    // Send Verification Email
+    const { sendVerificationEmail } = require("../../../lib/mail");
+    try {
+      await sendVerificationEmail(email, token);
+    } catch (emailError) {
+      console.error("Failed to send verification email:", emailError);
+      // We don't fail the request, but we log it. User is created.
+    }
+
     return NextResponse.json(
-      { message: "User registered successfully", user },
+      { message: "User registered. Please verify your email.", user },
       {
         status: 200,
         headers: { "Cache-Control": "no-store" },

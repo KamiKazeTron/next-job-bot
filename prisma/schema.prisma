@@ -25,7 +25,17 @@ model User {
   projects    Project[]
   proposals   Proposal[]   // ✅ Back-reference from Proposal to User
 
+  emailVerified DateTime?  // null = not verified, Date = verified
   createdAt   DateTime    @default(now())
+}
+
+model VerificationToken {
+  id         String   @id @default(cuid())
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }
 
 model Project {

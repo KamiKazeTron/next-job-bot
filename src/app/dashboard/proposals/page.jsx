@@ -1,8 +1,10 @@
 "use client";
+
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function ProposalsPage() {
   const { data: session, status } = useSession();
@@ -10,6 +12,7 @@ export default function ProposalsPage() {
 
   const [proposals, setProposals] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [technologies, setTechnologies] = useState("");
@@ -44,16 +47,15 @@ export default function ProposalsPage() {
     setError(null);
     setSuccess(null);
 
-    // ✅ Split and clean technologies only if not empty
     const techArray = technologies
       ? technologies
-          .split(",")
-          .map((t) => t.trim())
-          .filter((t) => t)
+        .split(",")
+        .map((t) => t.trim())
+        .filter((t) => t)
       : [];
 
     try {
-      setLoading(true);
+      setGenerating(true);
       const res = await axios.post("/api/user/proposal", {
         jobOffer: { title, description, technologies: techArray },
       });
@@ -66,97 +68,120 @@ export default function ProposalsPage() {
       console.error("Failed to create proposal:", err);
       setError(err.response?.data?.error || "Failed to create proposal");
     } finally {
-      setLoading(false);
+      setGenerating(false);
     }
   };
 
   if (status === "loading" || loading)
-    return <p className="text-center mt-10 text-[#101419]">Loading...</p>;
+    return (
+      <div className="flex items-center justify-center h-64">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-violet-500"></div>
+      </div>
+    );
 
   return (
-    <div className="min-h-screen bg-[#ADD9F4] flex flex-col items-center p-6">
-      <div className="w-full max-w-3xl bg-[#101419] rounded-2xl shadow-lg p-8 text-white">
-        <h1 className="text-2xl font-bold mb-6 text-center">My Proposals</h1>
+    <div className="w-full glass rounded-3xl p-8 md:p-12">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-violet-400 to-fuchsia-400">
+          My Proposals
+        </h1>
+        <p className="text-zinc-400 mt-2">Generate AI-powered proposals tailored to your profile</p>
+      </div>
 
-        {/* Existing Proposals */}
-        <div className="mb-6">
-          <h2 className="text-xl font-semibold mb-2">Existing Proposals</h2>
-          {proposals.length === 0 ? (
-            <p>No proposals found.</p>
-          ) : (
-            <ul className="space-y-4">
-              {proposals.map((proposal) => (
-                <li
-                  key={proposal.id}
-                  className="bg-[#476C9B] p-4 rounded-lg shadow-md"
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Create Proposal Form */}
+        <div>
+          <div className="bg-white/5 border border-white/5 rounded-2xl p-6 md:p-8">
+            <h2 className="text-xl font-bold text-white mb-6">Create New Proposal</h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Job Title</label>
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-black/20 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 placeholder-zinc-600"
+                  placeholder="e.g. Senior React Developer"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Job Description</label>
+                <textarea
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  rows={6}
+                  className="w-full p-3 rounded-xl bg-black/20 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 placeholder-zinc-600"
+                  placeholder="Paste the job description here..."
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-zinc-500 uppercase tracking-wider mb-2">Required Technologies</label>
+                <input
+                  type="text"
+                  value={technologies}
+                  onChange={(e) => setTechnologies(e.target.value)}
+                  className="w-full p-3 rounded-xl bg-black/20 border border-white/10 text-white focus:outline-none focus:ring-2 focus:ring-violet-500/50 placeholder-zinc-600"
+                  placeholder="e.g. React, Node.js, Tailwind (optional)"
+                />
+              </div>
+
+              {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm text-center">{error}</div>}
+              {success && <div className="p-3 rounded-lg bg-green-500/10 border border-green-500/20 text-green-400 text-sm text-center">{success}</div>}
+
+              <div className="pt-2">
+                <button
+                  type="submit"
+                  className="w-full bg-violet-600 hover:bg-violet-700 text-white px-6 py-3 rounded-xl transition-all shadow-lg hover:shadow-violet-500/25 font-bold disabled:opacity-50 disabled:cursor-not-allowed"
+                  disabled={generating}
                 >
-                  <p className="whitespace-pre-line leading-relaxed">
-                    {proposal.proposalText}
-                  </p>
-
-                  <p>
-                    <span className="font-semibold">Status:</span>{" "}
-                    {proposal.status}
-                  </p>
-                  {proposal.jobOffer && (
-                    <p>
-                      <span className="font-semibold">Job Offer:</span>{" "}
-                      {proposal.jobOffer.title}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+                  {generating ? (
+                    <div className="flex items-center justify-center gap-2">
+                      <div className="animate-spin rounded-full h-4 w-4 border-2 border-white/50 border-t-white"></div>
+                      <span>Generating...</span>
+                    </div>
+                  ) : "Generate Proposal"}
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
 
-        {/* Create Proposal Form */}
-        <h2 className="text-xl font-semibold mb-2">Create New Proposal</h2>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block font-semibold mb-1">Job Offer Title</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full p-2 rounded-lg bg-[#476C9B] text-white focus:outline-none focus:ring-2 focus:ring-[#468C98]"
-              required
-            />
-          </div>
-          <div>
-            <label className="block font-semibold mb-1">Description</label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full p-2 rounded-lg bg-[#476C9B] text-white focus:outline-none focus:ring-2 focus:ring-[#468C98]"
-              required
-            />
-          </div>
-          <div>
-            <label className="block font-semibold mb-1">
-              Technologies (optional, comma-separated)
-            </label>
-            <input
-              type="text"
-              value={technologies}
-              onChange={(e) => setTechnologies(e.target.value)}
-              className="w-full p-2 rounded-lg bg-[#476C9B] text-white focus:outline-none focus:ring-2 focus:ring-[#468C98]"
-              placeholder="e.g. React, Node.js, Tailwind (optional)"
-            />
-          </div>
-          <div className="mt-4 flex justify-end gap-2">
-            <button
-              type="submit"
-              className="bg-[#984447] hover:bg-[#468C98] text-white px-4 py-2 rounded-lg transition-colors duration-200"
-              disabled={loading}
-            >
-              {loading ? "Generating..." : "Generate and Create Proposal"}
-            </button>
-          </div>
-        </form>
+        {/* Existing Proposals */}
+        <div className="space-y-4">
+          <h2 className="text-xl font-bold text-white mb-4">Past Proposals</h2>
+          {proposals.length === 0 ? (
+            <div className="p-8 rounded-2xl bg-white/5 border border-white/5 text-center">
+              <p className="text-zinc-500">No proposals generated yet.</p>
+            </div>
+          ) : (
+            <div className="space-y-4 max-h-[800px] overflow-y-auto pr-2 custom-scrollbar">
+              {proposals.slice().reverse().map((proposal) => (
+                <div
+                  key={proposal.id}
+                  className="bg-white/5 border border-white/5 p-6 rounded-2xl hover:bg-white/10 transition-colors"
+                >
+                  <div className="flex justify-between items-start mb-4">
+                    <div>
+                      <h3 className="font-bold text-white text-lg">{proposal.jobOffer?.title || "Untitled Job"}</h3>
+                      <span className="text-xs font-mono text-zinc-500 uppercase">{new Date().toLocaleDateString()}</span>
+                    </div>
+                    <span className="px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wide">
+                      {proposal.status}
+                    </span>
+                  </div>
 
-        {error && <p className="text-red-500 mt-2">{error}</p>}
-        {success && <p className="text-green-500 mt-2">{success}</p>}
+                  <div className="bg-black/30 rounded-xl p-4 border border-white/5">
+                    <p className="whitespace-pre-line text-zinc-300 text-sm leading-relaxed font-mono">
+                      {proposal.proposalText}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -14,10 +14,6 @@ export async function GET() {
     select: {
       name: true,
       email: true,
-      age: true,
-      sex: true,
-      address: true,
-      phone: true,
       education: true,
       experience: true,
     },
@@ -38,10 +34,6 @@ export async function PUT(req) {
     // 🔧 Sanitize and validate input
     const updateData = {
       name: data.name || "",
-      age: data.age ? parseInt(data.age, 10) : null, // convert to Int if Prisma expects Int
-      sex: data.sex || "",
-      address: data.address || "",
-      phone: data.phone || "",
       education: data.education || "",
       experience: data.experience || "",
     };
@@ -53,10 +45,6 @@ export async function PUT(req) {
       select: {
         name: true,
         email: true,
-        age: true,
-        sex: true,
-        address: true,
-        phone: true,
         education: true,
         experience: true,
       },

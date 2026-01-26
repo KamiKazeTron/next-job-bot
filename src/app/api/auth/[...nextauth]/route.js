@@ -4,21 +4,24 @@ import prisma from "../../../../lib/prisma";
 import * as bcrypt from "bcrypt";
 
 export const authOptions = {
+  session: {
+    strategy: "jwt",
+  },
+
   callbacks: {
-    async session({ session, token, user }) {
-      // Ensure the session includes the user's email and ID
+    async jwt({ token, user }) {
       if (user) {
-        session.user = {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-        };
-      } else if (token) {
-        session.user = {
-          id: token.sub,
-          name: token.name,
-          email: token.email,
-        };
+        token.id = user.id;
+        token.name = user.name;
+        token.email = user.email;
+      }
+      return token;
+    },
+    async session({ session, token }) {
+      if (token) {
+        session.user.id = token.id;
+        session.user.name = token.name;
+        session.user.email = token.email;
       }
       return session;
     },
@@ -33,39 +36,33 @@ export const authOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
-          throw new Error("Email and password are required");
+          throw new Error("Please enter both email and password");
         }
 
         const user = await prisma.user.findUnique({
           where: { email: credentials.email },
         });
 
-        if (!user) throw new Error("No user found");
+        if (!user) throw new Error("We could not find an account with that email. Please register.");
+
+        // Enforce Email Verification
+        if (!user.emailVerified) {
+          throw new Error("Your email is not verified. Please check your inbox.");
+        }
 
         const valid = await bcrypt.compare(credentials.password, user.password);
 
-        if (!valid) throw new Error("Invalid credentials");
+        if (!valid) throw new Error("Incorrect password. Please try again.");
 
         return user;
       },
     }),
   ],
-  session: {
-    strategy: "jwt",
-  },
-
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) token.id = user.id;
-      return token;
-    },
-    async session({ session, token }) {
-      session.user.id = token.id;
-      return session;
-    },
-  },
 
   secret: process.env.NEXTAUTH_SECRET,
+  pages: {
+    signIn: "/login",
+  },
 };
 
 const handler = NextAuth(authOptions);
