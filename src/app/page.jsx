@@ -61,7 +61,7 @@ export default function Home() {
           <span className="text-gradient">Nexura</span>
         </h1>
         <p className="text-zinc-400 text-lg md:text-xl mb-10 max-w-lg mx-auto">
-          Create professional proposals tailored from your profile and projects in seconds.
+          Create professional job proposals tailored from your profile and projects in seconds.
         </p>
 
         <div className="flex flex-col sm:flex-row justify-center gap-4">
