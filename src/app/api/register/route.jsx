@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import prisma from "../../../lib/prisma";
+import { sendVerificationEmail } from "../../../lib/mail";
 
 export async function POST(req) {
   try {
@@ -79,7 +81,6 @@ export async function POST(req) {
     });
 
     // Generate Verification Token
-    const crypto = require("crypto");
     const token = crypto.randomBytes(32).toString("hex");
     const expires = new Date(new Date().getTime() + 24 * 60 * 60 * 1000); // 24 hours
 
@@ -92,12 +93,19 @@ export async function POST(req) {
     });
 
     // Send Verification Email
-    const { sendVerificationEmail } = require("../../../lib/mail");
     try {
       await sendVerificationEmail(email, token);
     } catch (emailError) {
-      console.error("Failed to send verification email:", emailError);
+      console.error("❌ Failed to send verification email:", emailError);
       // We don't fail the request, but we log it. User is created.
+      return NextResponse.json(
+        {
+          message: "User registered, but we failed to send the verification email. Please contact support.",
+          user,
+          emailError: emailError.message
+        },
+        { status: 200 }
+      );
     }
 
     return NextResponse.json(

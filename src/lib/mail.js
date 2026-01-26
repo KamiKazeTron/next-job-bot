@@ -4,13 +4,24 @@ import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export const sendVerificationEmail = async (email, token) => {
-  const baseUrl = (process.env.NEXTAUTH_URL || "http://localhost:3000").replace(/\/$/, "");
+  // Use NEXTAUTH_URL, or VERCEL_URL if on Vercel, or localhost as final fallback
+  const baseUrl = (
+    process.env.NEXTAUTH_URL ||
+    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+  ).replace(/\/$/, "");
+
   const confirmationLink = `${baseUrl}/verify?token=${token}`;
 
   try {
+    const fromAddress = 'onboarding@resend.dev';
+
+    if (fromAddress === 'onboarding@resend.dev') {
+      console.warn("⚠️ Using Resend's onboarding@resend.dev. This ONLY works for verified recipients in your Resend dashboard.");
+    }
+
     const data = await resend.emails.send({
-      from: 'onboarding@resend.dev', // Default testing domain
-      to: email, // In testing, this must be the email you signed up to Resend with (unless you verified a domain)
+      from: fromAddress,
+      to: email,
       subject: 'Verify your email | Nexura',
       html: `
         <div style="font-family: sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
@@ -29,7 +40,7 @@ export const sendVerificationEmail = async (email, token) => {
     console.log(`✅ Email sent to ${email}`, data);
     return data;
   } catch (error) {
-    console.error("Failed to send email:", error);
+    console.error("❌ Failed to send email via Resend:", error);
     // Fallback log for development if API fails
     console.log("========================================");
     console.log(`📧 FALLBACK MOCK EMAIL TO: ${email}`);
