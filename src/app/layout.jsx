@@ -1,5 +1,7 @@
 "use client";
 
+//Root Layout
+
 import Navbar from "./components/Navbar";
 import { SessionProvider } from "next-auth/react";
 import { Outfit } from "next/font/google";
